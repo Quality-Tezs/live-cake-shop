@@ -1,178 +1,95 @@
 <%- include('partials/header') %>
 
-<div style="text-align:center; padding: 4rem 1rem; background: linear-gradient(135deg, #FFF5F2 0%, #FDF6F0 100%); margin-bottom: 2rem;">
-    <h1 style="font-family: 'Georgia', serif; font-size: 2.8rem; color: #521B43; margin-bottom: 0.5rem; letter-spacing: -0.5px;">Artisanal Dessert Creations</h1>
-    <p style="color: #6E5D55; font-size: 1.1rem; max-width: 600px; margin: 0 auto; line-height: 1.6;">Configure your bespoke cake size layer matrix. Dynamic reservation fee calculations automatically apply based on selection dimensions.</p>
+<div style="text-align:center; padding: 4rem 1rem; background: linear-gradient(180deg, #FFF5F2 0%, #FCF8F4 100%);">
+    <h1 style="font-family:'Georgia', serif; font-size: 3rem; color:#521B43;">Artisanal Micro-Bakery & Studio</h1>
+    <p style="color:#6E5D55; font-size:1.1rem; max-width:600px; margin: 0 auto;">Fresh, safe components custom-configured dynamically within strict certified home confectionery guidelines.</p>
 </div>
 
-<div class="grid" style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem; padding: 0 5% 5% 5%;">
-    
-    <div class="card" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(82,27,67,0.04); display: flex; flex-direction: column; border: 1px solid rgba(0,0,0,0.02);">
-        <div style="position: relative;">
-            <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&auto=format&fit=crop&q=80" style="width:100%; height:240px; object-fit:cover;" alt="Matcha Strawberry Blush Cake">
-            <span style="position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.95); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: #6B2D5C; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">Fruits</span>
-        </div>
-        <div style="padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.3rem; font-family: 'Georgia', serif; color: #2B1810;"><a href="#" style="text-decoration:none; color:inherit;">Matcha Strawberry Blush</a></h3>
-                <div style="font-size: 1.25rem; font-weight: 700; color: #6B2D5C; margin-bottom: 1.5rem;">$50.00 <span style="font-size: 0.85rem; font-weight: 400; color: #7A6B63;">/ kg</span></div>
-                
-                <div style="background: #FAFAFA; border-radius: 8px; padding: 12px; margin-bottom: 1.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; color: #7A6B63; margin-bottom: 6px;">Select Cake Weight Configuration:</label>
-                    <select id="w-1" onchange="updateCalc(1, 50)" style="width:100%; padding: 8px; border-radius: 6px; border: 1px solid #E5E0DD; background: white; font-weight: 500;">
-                        <option value="1">1.0 kg (10% reservation deposit)</option>
-                        <option value="2">2.0 kg (15% reservation deposit)</option>
-                        <option value="2.5">2.5 kg (15% reservation deposit)</option>
-                        <option value="5">5.0 kg (20% reservation deposit)</option>
+<h2 style="text-align:center; font-family:'Georgia',serif; margin-top:3rem;">Curated Menu Selections</h2>
+<div class="grid">
+    <% products.forEach(p => { %>
+        <div class="card" style="opacity: <%= p.instock ? '1' : '0.6' %>;">
+            <img src="<%= p.image %>" style="width:100%; height:220px; object-fit:cover; display:block;" alt="<%= p.name %>">
+            <div style="display:flex; justify-content:space-between; margin-top:15px; align-items:center;">
+                <h3 style="margin:0; font-family:'Georgia',serif;"><%= p.name %></h3>
+                <% if(!p.instock) { %> <span class="badge-soldout">SOLD OUT</span> <% } %>
+            </div>
+            <p style="color:gray; font-size:0.85rem; margin:5px 0;"><%= p.category %> Option</p>
+            <p style="font-size:1.2rem; font-weight:bold; color:#6B2D5C; margin:10px 0;">$<%= p.price %>.00 / kg</p>
+            
+            <form action="/cart/add" method="POST">
+                <input type="hidden" name="productId" value="<%= p.id %>">
+                <div style="margin-bottom:15px; background:#FAFAFA; padding:10px; border-radius:8px;">
+                    <label style="font-size:0.8rem; color:gray;">Size Weight Specification:</label>
+                    <select name="weight" style="width:100%; padding:5px; margin-top:4px;">
+                        <option value="1">1.0 kg (10% booking fee)</option>
+                        <option value="2">2.0 kg (15% booking fee)</option>
+                        <option value="2.5">2.5 kg (15% booking fee)</option>
+                        <option value="5">5.0 kg (20% booking fee)</option>
                     </select>
                 </div>
-            </div>
-            
-            <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 8px; font-size: 0.9rem; color: #5C4E46;">
-                    <span>Total Cake Price:</span> <span id="t-1" style="font-weight:700;">$50.00</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 1.5rem; font-size: 0.9rem; color: #C0392B; background: #FDF2F2; padding: 6px 10px; border-radius: 6px;">
-                    <span>Booking Deposit Due Now:</span> <span id="f-1" style="font-weight:700;">$5.00</span>
-                </div>
-                <% if(user) { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(107,45,92,0.15);" onclick="buy(1, 'Matcha Strawberry Blush')">Reserve Delivery Order</button>
+                <% if(p.instock) { %>
+                    <button type="submit" class="btn" style="width:100%; border-radius:8px;">Add Selection to Cart</button>
                 <% } else { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; background: #9E928A;" onclick="document.getElementById('authM').style.display='flex'">Login to Instigate Order</button>
+                    <button type="button" class="btn" style="width:100%; background:gray; border-radius:8px;" disabled>Out of Stock</button>
                 <% } %>
-            </div>
+            </form>
         </div>
-    </div>
-
-    <div class="card" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(82,27,67,0.04); display: flex; flex-direction: column; border: 1px solid rgba(0,0,0,0.02);">
-        <div style="position: relative;">
-            <img src="https://images.unsplash.com/photo-1535141192574-5d4897c13636?w=600&auto=format&fit=crop&q=80" style="width:100%; height:240px; object-fit:cover;" alt="Spiced Rum & Pineapple Flambé Cake">
-            <span style="position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.95); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: #6B2D5C; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">Alcoholic</span>
-        </div>
-        <div style="padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.3rem; font-family: 'Georgia', serif; color: #2B1810;"><a href="#" style="text-decoration:none; color:inherit;">Spiced Rum Flambé</a></h3>
-                <div style="font-size: 1.25rem; font-weight: 700; color: #6B2D5C; margin-bottom: 1.5rem;">$65.00 <span style="font-size: 0.85rem; font-weight: 400; color: #7A6B63;">/ kg</span></div>
-                
-                <div style="background: #FAFAFA; border-radius: 8px; padding: 12px; margin-bottom: 1.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; color: #7A6B63; margin-bottom: 6px;">Select Cake Weight Configuration:</label>
-                    <select id="w-2" onchange="updateCalc(2, 65)" style="width:100%; padding: 8px; border-radius: 6px; border: 1px solid #E5E0DD; background: white; font-weight: 500;">
-                        <option value="1">1.0 kg (10% reservation deposit)</option>
-                        <option value="2">2.0 kg (15% reservation deposit)</option>
-                        <option value="2.5">2.5 kg (15% reservation deposit)</option>
-                        <option value="5">5.0 kg (20% reservation deposit)</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 8px; font-size: 0.9rem; color: #5C4E46;">
-                    <span>Total Cake Price:</span> <span id="t-2" style="font-weight:700;">$65.00</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 1.5rem; font-size: 0.9rem; color: #C0392B; background: #FDF2F2; padding: 6px 10px; border-radius: 6px;">
-                    <span>Booking Deposit Due Now:</span> <span id="f-2" style="font-weight:700;">$6.50</span>
-                </div>
-                <% if(user) { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(107,45,92,0.15);" onclick="buy(2, 'Spiced Rum & Pineapple Flambé')">Reserve Delivery Order</button>
-                <% } else { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; background: #9E928A;" onclick="document.getElementById('authM').style.display='flex'">Login to Instigate Order</button>
-                <% } %>
-            </div>
-        </div>
-    </div>
-
-    <div class="card" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(82,27,67,0.04); display: flex; flex-direction: column; border: 1px solid rgba(0,0,0,0.02);">
-        <div style="position: relative;">
-            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80" style="width:100%; height:240px; object-fit:cover;" alt="Korean Buttercream Floral Sensation Cake">
-            <span style="position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.95); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: #6B2D5C; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">Creaming</span>
-        </div>
-        <div style="padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.3rem; font-family: 'Georgia', serif; color: #2B1810;"><a href="#" style="text-decoration:none; color:inherit;">Buttercream Floral</a></h3>
-                <div style="font-size: 1.25rem; font-weight: 700; color: #6B2D5C; margin-bottom: 1.5rem;">$60.00 <span style="font-size: 0.85rem; font-weight: 400; color: #7A6B63;">/ kg</span></div>
-                
-                <div style="background: #FAFAFA; border-radius: 8px; padding: 12px; margin-bottom: 1.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; color: #7A6B63; margin-bottom: 6px;">Select Cake Weight Configuration:</label>
-                    <select id="w-3" onchange="updateCalc(3, 60)" style="width:100%; padding: 8px; border-radius: 6px; border: 1px solid #E5E0DD; background: white; font-weight: 500;">
-                        <option value="1">1.0 kg (10% reservation deposit)</option>
-                        <option value="2">2.0 kg (15% reservation deposit)</option>
-                        <option value="2.5">2.5 kg (15% reservation deposit)</option>
-                        <option value="5">5.0 kg (20% reservation deposit)</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 8px; font-size: 0.9rem; color: #5C4E46;">
-                    <span>Total Cake Price:</span> <span id="t-3" style="font-weight:700;">$60.00</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 1.5rem; font-size: 0.9rem; color: #C0392B; background: #FDF2F2; padding: 6px 10px; border-radius: 6px;">
-                    <span>Booking Deposit Due Now:</span> <span id="f-3" style="font-weight:700;">$6.00</span>
-                </div>
-                <% if(user) { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(107,45,92,0.15);" onclick="buy(3, 'Korean Buttercream Floral Sensation')">Reserve Delivery Order</button>
-                <% } else { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; background: #9E928A;" onclick="document.getElementById('authM').style.display='flex'">Login to Instigate Order</button>
-                <% } %>
-            </div>
-        </div>
-    </div>
-
-    <div class="card" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(82,27,67,0.04); display: flex; flex-direction: column; border: 1px solid rgba(0,0,0,0.02);">
-        <div style="position: relative;">
-            <img src="https://images.unsplash.com/photo-1588195538326-c5b1e9f8011b?w=600&auto=format&fit=crop&q=80" style="width:100%; height:240px; object-fit:cover;" alt="Pistachio Miso Caramel Crunch Cake">
-            <span style="position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.95); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: #6B2D5C; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">Dry Fruits</span>
-        </div>
-        <div style="padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.3rem; font-family: 'Georgia', serif; color: #2B1810;"><a href="#" style="text-decoration:none; color:inherit;">Pistachio Caramel</a></h3>
-                <div style="font-size: 1.25rem; font-weight: 700; color: #6B2D5C; margin-bottom: 1.5rem;">$70.00 <span style="font-size: 0.85rem; font-weight: 400; color: #7A6B63;">/ kg</span></div>
-                
-                <div style="background: #FAFAFA; border-radius: 8px; padding: 12px; margin-bottom: 1.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; color: #7A6B63; margin-bottom: 6px;">Select Cake Weight Configuration:</label>
-                    <select id="w-4" onchange="updateCalc(4, 70)" style="width:100%; padding: 8px; border-radius: 6px; border: 1px solid #E5E0DD; background: white; font-weight: 500;">
-                        <option value="1">1.0 kg (10% reservation deposit)</option>
-                        <option value="2">2.0 kg (15% reservation deposit)</option>
-                        <option value="2.5">2.5 kg (15% reservation deposit)</option>
-                        <option value="5">5.0 kg (20% reservation deposit)</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 8px; font-size: 0.9rem; color: #5C4E46;">
-                    <span>Total Cake Price:</span> <span id="t-4" style="font-weight:700;">$70.00</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 1.5rem; font-size: 0.9rem; color: #C0392B; background: #FDF2F2; padding: 6px 10px; border-radius: 6px;">
-                    <span>Booking Deposit Due Now:</span> <span id="f-4" style="font-weight:700;">$7.00</span>
-                </div>
-                <% if(user) { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(107,45,92,0.15);" onclick="buy(4, 'Pistachio Miso Caramel Crunch')">Reserve Delivery Order</button>
-                <% } else { %>
-                    <button class="btn" style="width:100%; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; background: #9E928A;" onclick="document.getElementById('authM').style.display='flex'">Login to Instigate Order</button>
-                <% } %>
-            </div>
-        </div>
-    </div>
-
+    <% }) %>
 </div>
 
-<script>
-let state = {};
-async function updateCalc(id, basePrice) {
-    const weight = document.getElementById('w-'+id).value;
-    const res = await fetch('/api/calculate', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({weight, basePrice}) });
-    const data = await res.json();
-    document.getElementById('t-'+id).innerText = '$' + data.totalCost;
-    document.getElementById('f-'+id).innerText = '$' + data.bookingFee;
-    state[id] = data;
-}
-function buy(id, name) {
-    const weight = document.getElementById('w-'+id).value;
-    const t = document.getElementById('t-'+id).innerText.replace('$','');
-    const f = document.getElementById('f-'+id).innerText.replace('$','');
-    location.href = `/checkout?name=${encodeURIComponent(name)}&w=${weight}&t=${t}&f=${f}`;
-}
-</script>
+<div id="custom-form" style="max-width:600px; margin: 4rem auto; background:white; padding:3rem; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.03);">
+    <h2 style="font-family:'Georgia',serif; text-align:center; margin-top:0;">Custom Creation Design Engine</h2>
+    <p style="text-align:center; color:gray; font-size:0.9rem;">Submit specific theme variables. Custom evaluations are calculated manually at a 15% booking allocation.</p>
+    <form action="/order/custom" method="POST">
+        <label style="display:block; margin-top:10px; font-weight:600;">Requested Event Date:</label>
+        <input type="date" name="date" required style="width:100%; padding:10px; border-radius:6px; border:1px solid #DDD; box-sizing:border-box; margin-top:5px;">
+        
+        <label style="display:block; margin-top:15px; font-weight:600;">Core Flavor Profiles:</label>
+        <input type="text" name="flavor" placeholder="e.g., Belgian Miso Caramel Chocolate" required style="width:100%; padding:10px; border-radius:6px; border:1px solid #DDD; box-sizing:border-box; margin-top:5px;">
+        
+        <label style="display:block; margin-top:15px; font-weight:600;">Theme Details & Design Script:</label>
+        <textarea name="theme" rows="4" placeholder="Describe layout structural goals, palette choices..." required style="width:100%; padding:10px; border-radius:6px; border:1px solid #DDD; box-sizing:border-box; margin-top:5px;"></textarea>
+        
+        <% if(user) { %>
+            <button type="submit" class="btn" style="width:100%; margin-top:20px; padding:12px; background:#27AE60;">Submit Design Request</button>
+        <% } else { %>
+            <button type="button" class="btn" style="width:100%; margin-top:20px; padding:12px; background:gray;" onclick="document.getElementById('authM').style.display='flex'">Login to Submit Request</button>
+        <% } %>
+    </form>
+</div>
+
+<div style="background:#FDFBF9; padding:4rem 0;">
+    <h2 style="text-align:center; font-family:'Georgia',serif;">Client Reviews</h2>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:2rem; max-width:1000px; margin:0 auto; padding:0 2rem;">
+        <div style="background:white; padding:20px; border-radius:12px; max-width:280px; box-shadow:0 4px 15px rgba(0,0,0,0.02);">
+            <p style="font-style:italic; color:#5C4E46;">"The Matcha Strawberry execution was stunning. The weight calculation fees made checking out transparent."</p>
+            <strong>— Eleanor R.</strong>
+        </div>
+        <div style="background:white; padding:20px; border-radius:12px; max-width:280px; box-shadow:0 4px 15px rgba(0,0,0,0.02);">
+            <p style="font-style:italic; color:#5C4E46;">"Clean custom workflow setup. The rum flambe layers arrived in perfect condition."</p>
+            <strong>— Marcus K.</strong>
+        </div>
+    </div>
+</div>
+
+<div id="faq" style="max-width:800px; margin:4rem auto; padding:0 2rem;">
+    <h2 style="text-align:center; font-family:'Georgia',serif;">Frequently Answered Standards</h2>
+    <div style="margin-top:2rem;">
+        <p><strong>Q: How long do these confectionery items remain stable?</strong><br>A: All fresh whipped cream options must be refrigerated immediately and consumed within 48 hours of dispatch execution logs.</p>
+        <p style="margin-top:15px;"><strong>Q: Do you accommodate trace allergen cross-contamination requests?</strong><br>A: While we offer dedicated eggless options, our production kitchen handles wheat, dairy, and nuts. Trace cross-contamination variables cannot be fully guaranteed zero.</p>
+    </div>
+</div>
+
+<div id="compliance" style="background:#2B1810; color:#F5F0EC; padding:3rem 6%; font-size:0.9rem; line-height:1.6;">
+    <h3 style="color:#F6A89E; font-family:'Georgia',serif; margin-top:0;">Home Bakery Regulatory & Compliance Manifest</h3>
+    <p>This establishment operates under standard local home kitchen manufacturing permits. In accordance with domestic food handling acts and safety frameworks:</p>
+    <ul>
+        <li>All active components are parsed through micro-batch screening protocols to maximize safety parameters.</li>
+        <li>Dynamic booking deposits (10%, 15%, 20%) are captured securely via encrypted standard test sandboxes and are declared strictly **non-refundable** to balance ingredient procurement variables.</li>
+        <li>For direct enforcement inquiries, address communications to the studio dispatch desk at: <a href="mailto:atelier@bakerylive.com" style="color:#F6A89E;">atelier@bakerylive.com</a> or via phone line: +1 (555) 019-2026.</li>
+    </ul>
+</div>
+
 </body>
 </html>

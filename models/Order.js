@@ -2,12 +2,22 @@
 const mongoose = require('mongoose');
 
 const OrderSchema = new mongoose.Schema({
-    customerIdentifier: String, // Email or Phone number
-    cakeName: String,
-    weight: Number,
-    totalPrice: Number,
-    nonRefundableBookingFee: Number,
-    status: { type: String, default: 'Pending Deposit Payment' },
+    customerIdentifier: String,
+    orderType: { type: String, enum: ['Standard', 'Custom Request'], default: 'Standard' },
+    items: [{
+        cakeName: String,
+        weight: Number,
+        price: Number,
+        bookingFee: Number
+    }],
+    customDetails: {
+        flavor: String,
+        theme: String,
+        deliveryDate: String
+    },
+    totalAmount: Number,
+    totalDepositDue: Number,
+    status: { type: String, enum: ['Pending Review', 'Confirmed Deposit', 'Baking', 'Out for Delivery', 'Completed'], default: 'Pending Review' },
     createdAt: { type: Date, default: Date.now }
 });
 

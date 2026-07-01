@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+<div style="max-width:1200px; margin:3rem auto; padding:0 1.5rem;">
+    <h1 style="font-family:'Georgia',serif;">Operational Studio Management Panel</h1>
+    
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1.5rem; margin-bottom:3rem;">
+        <div style="background:#6B2D5C; color:white; padding:20px; border-radius:12px;">
+            <span style="font-size:0.8rem; opacity:0.8; text-transform:uppercase;">Gross Collected Fees</span>
+            <h2 style="margin:5px 0 0 0; font-size:2rem;">$<%= totalRevenueCollected.toFixed(2) %></h2>
+        </div>
+        <div style="background:white; padding:20px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.02); border:1px solid #E5E0DD;">
+            <span style="font-size:0.8rem; color:gray; text-transform:uppercase;">Total Registered Transcripts</span>
+            <h2 style="margin:5px 0 0 0; font-size:2rem; color:#2B1810;"><%= orders.length %> Records</h2>
+        </div>
+    </div>
+
+    <h2 style="font-family:'Georgia',serif;">Menu Inventory & Dynamic CMS Settings</h2>
+    <div class="grid" style="padding:0; margin-bottom:3rem;">
+        <% products.forEach(p => { %>
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <form action="/admin/cms/update" method="POST">
+                    <input type="hidden" name="id" value="<%= p.id %>">
+                    <label style="font-size:0.8rem; color:gray;">Product Label Name:</label>
+                    <input type="text" name="name" value="<%= p.name %>" style="width:100%; padding:6px; margin-bottom:10px; border-radius:4px; border:1px solid #DDD;">
+                    
+                    <label style="font-size:0.8rem; color:gray;">Base Valuation Price ($/kg):</label>
+                    <input type="number" name="price" value="<%= p.price %>" style="width:100%; padding:6px; margin-bottom:10px; border-radius:4px; border:1px solid #DDD;">
+                    
+                    <button type="submit" class="btn" style="width:100%; font-size:0.8rem; padding:6px; background:#2980B9;">Save CMS Product Edits</button>
+                </form>
+                
+                <form action="/admin/inventory/toggle" method="POST" style="margin-top:10px;">
+                    <input type="hidden" name="id" value="<%= p.id %>">
+                    <button type="submit" class="btn" style="width:100%; font-size:0.8rem; padding:6px; background: <%= p.instock ? '#E67E22' : '#27AE60' %>;">
+                        Mark As <%= p.instock ? 'Sold Out' : 'Available in Stock' %>
+                    </button>
+                </form>
+            </div>
+        <% }) %>
+    </div>
+
+    <h2 style="font-family:'Georgia',serif;">Master Pipeline Delivery Queue</h2>
+    <div style="background:white; border-radius:12px; overflow:hidden; border:1px solid #E5E0DD; box-shadow:0 5px 15px rgba(0,0,0,0.01);">
+        <table style="width:100%; border-collapse:collapse; text-align:left;">
+            <tr style="background:#FDFBF9; border-bottom:1px solid #E5E0DD; font-size:0.8rem; text-transform:uppercase; color:gray;">
+                <th style="padding:15px;">Account User</th>
+                <th style="padding:15px;">Type Path</th>
+                <th style="padding:15px;">Order Summary Breakdown</th>
+                <th style="padding:15px;">Deposit Metric</th>
+                <th style="padding:15px;">Pipeline Status</th>
+            </tr>
+            <% orders.forEach(o => { %>
+                <tr style="border-bottom:1px solid #EEE; font-size:0.9rem;">
+                    <td style="padding:15px;"><b><%= o.customerIdentifier %></b></td>
+                    <td style="padding:15px;"><span style="color: <%= o.orderType === 'Custom Request' ? '#9B59B6' : '#2C3E50' %>;"><%= o.orderType %></span></td>
+                    <td style="padding:15px;">
+                        <% o.items.forEach(i => { %>
+                            <div>• <%= i.cakeName %> (<%= i.weight %>kg)</div>
+                        <% }) %>
+                        <% if(o.customDetails && o.customDetails.deliveryDate) { %>
+                            <div style="font-size:0.8rem; color:#E67E22; margin-top:4px;">📅 Target Date: <%= o.customDetails.deliveryDate %> | Flavor: <%= o.customDetails.flavor %></div>
+                        <% } %>
+                    </td>
+                    <td style="padding:15px; font-weight:bold; color:#27AE60;">$<%= o.totalDepositDue.toFixed(2) %></td>
+                    <td style="padding:15px;"><span style="background:#E8F8F5; color:#2ECC71; padding:4px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold;">CONFORED DEPOSIT</span></td>
+                </tr>
+            <% }) %>
+        </table>
+    </div>
+</div>
+</body>
+</html>

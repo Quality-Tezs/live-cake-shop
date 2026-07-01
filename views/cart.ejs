@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+<div class="card" style="max-width:600px; margin:4rem auto; padding:2.5rem;">
+    <h2 style="font-family:'Georgia',serif; margin-top:0;">Your Selected Cart Items</h2>
+    <% if(cart.length === 0) { %>
+        <p style="color:gray; font-style:italic;">Your shopping cart session is empty.</p>
+        <a href="/" class="btn" style="display:inline-block; margin-top:10px;">Return to Menu</a>
+    <% } else { %>
+        <% cart.forEach(item => { %>
+            <div style="display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px dashed #DDD;">
+                <div>
+                    <strong><%= item.cakeName %></strong><br>
+                    <span style="font-size:0.85rem; color:gray;">Size Weight Scale: <%= item.weight %> kg</span>
+                </div>
+                <div style="text-align:right;">
+                    <span style="font-weight:600;">$<%= item.price.toFixed(2) %></span><br>
+                    <span style="font-size:0.8rem; color:#C0392B;">Deposit: $<%= item.bookingFee.toFixed(2) %></span>
+                </div>
+            </div>
+        <% }) %>
+        <div style="margin-top:20px; background:#FAFAFA; padding:15px; border-radius:8px;">
+            <p style="margin:5px 0;">Aggregate Menu Value: <span style="float:right; font-weight:600;">$<%= totalVal.toFixed(2) %></span></p>
+            <h3 style="margin:10px 0 0 0; color:#C0392B;">Non-Refundable Deposit Due Now: <span style="float:right;">$<%= totalDeposit.toFixed(2) %></span></h3>
+        </div>
+        <form action="/cart/checkout" method="POST" style="margin-top:20px;">
+            <% if(user) { %>
+                <button type="submit" class="btn" style="width:100%; background:#27AE60; padding:12px; font-size:1rem;">Authorize Encrypted Sandbox Checkout</button>
+            <% } else { %>
+                <button type="button" class="btn" style="width:100%; background:gray; padding:12px;" onclick="document.getElementById('authM').style.display='flex'">Login to Complete Checkout</button>
+            <% } %>
+        </form>
+    <% } %>
+</div>
+</body>
+</html>

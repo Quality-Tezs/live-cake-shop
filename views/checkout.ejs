@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+
+<div style="max-width: 520px; margin: 4rem auto; padding: 0 1rem;">
+    <div style="background: white; padding: 2.5rem; border-radius: 20px; box-shadow: 0 15px 45px rgba(82,27,67,0.05); border: 1px solid rgba(0,0,0,0.01);">
+        
+        <h2 style="font-family: 'Georgia', serif; color: #2B1810; margin-top: 0; font-size: 1.8rem; letter-spacing: -0.5px;">Reservation Checkout</h2>
+        <p style="color: #6E5D55; font-size: 0.95rem; margin-bottom: 2rem;">Review your custom artisanal cake specifications before authorizing the secure deposit allocation transaction.</p>
+        
+        <div style="background: #FAFAFA; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.95rem;">
+                <span style="color: #7A6B63;">Selected Creation:</span>
+                <strong style="color: #2B1810;"><%= query.name %></strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.95rem;">
+                <span style="color: #7A6B63;">Weight Allocation:</span>
+                <strong style="color: #2B1810;"><%= query.w %> kg</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px dashed #E5E0DD; font-size: 0.95rem;">
+                <span style="color: #7A6B63;">Full Valuation Price:</span>
+                <strong style="color: #2B1810;">$<%= query.t %></strong>
+            </div>
+        </div>
+
+        <div style="background: #FFF5F5; border-left: 4px solid #E74C3C; padding: 1.25rem 1.5rem; border-radius: 0 12px 12px 0; margin-bottom: 2rem;">
+            <span style="display: block; font-size: 0.85rem; font-weight: 600; color: #C0392B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Immediate Reservation Fee Due:</span>
+            <div style="font-size: 1.8rem; font-weight: 700; color: #C0392B;">$<%= query.f %></div>
+            <p style="font-size: 0.8rem; color: #9B5A53; margin: 8px 0 0 0; line-height: 1.4;">* This deposit secures materials and baker availability. It is strictly non-refundable upon final order registration.</p>
+        </div>
+
+        <form action="/checkout/confirm" method="POST">
+            <input type="hidden" name="cakeName" value="<%= query.name %>">
+            <input type="hidden" name="weight" value="<%= query.w %>">
+            <input type="hidden" name="totalPrice" value="<%= query.t %>">
+            <input type="hidden" name="bookingFee" value="<%= query.f %>">
+            
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #7A6B63; margin-bottom: 8px;">Select Testing Sandbox Simulator Channel:</label>
+            <select style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #E5E0DD; background: #FAFAFA; font-weight: 500; font-size: 0.95rem; margin-bottom: 2rem;">
+                <option>Simulated Local Testing Sandbox Card</option>
+                <option>Simulated Unified Payment Interface (UPI QR Mock)</option>
+                <option>Simulated Mock Net Banking Gateway Channel</option>
+            </select>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 1rem; border-radius: 12px; font-size: 1rem; font-weight: 600; background: #27AE60; box-shadow: 0 4px 15px rgba(39,174,96,0.2);">Authorize Test Transaction</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="/" style="color: #7A6B63; font-size: 0.85rem; text-decoration: none; font-weight: 500;">← Cancel and Go Back</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
